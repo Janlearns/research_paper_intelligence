@@ -1,6 +1,11 @@
 # FILE INI: test auto switch. Semuanya memakai LLM palsu dan jam palsu, jadi tidak
 # memakai kuota, tidak butuh internet, dan selesai dalam sekejap.
 
+# Server HTTP kecil bawaan Python, untuk meniru provider yang jawabannya menetes.
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
 # httpx: library untuk request HTTP. Di sini dipakai membuat jawaban error tiruan.
 import httpx
 import openai
@@ -9,7 +14,13 @@ from langchain_core.messages import HumanMessage
 from pydantic import BaseModel, SecretStr
 
 from app.core.config import Settings
-from app.llm.gateway import LLMBadRequest, LLMGateway, LLMUnavailable
+from app.llm import gateway as modul_gateway
+from app.llm.gateway import (
+    LLMBadRequest,
+    LLMGateway,
+    LLMUnavailable,
+    call_openai_compatible,
+)
 from app.llm.providers import Candidate, build_candidates
 
 PESAN = [HumanMessage("halo")]
@@ -74,6 +85,37 @@ def test_pindah_ke_cadangan(kode):
 def test_timeout_juga_pindah():
     timeout = openai.APITimeoutError(httpx.Request("POST", "http://contoh"))
     assert buat_gateway(LLMPalsu(a=timeout, b="ok")).complete(PESAN).text == "ok"
+
+
+# Provider membalas 200, lalu mengirim spasi terus tanpa pernah selesai. Jeda antar
+# kirimannya pendek, jadi yang harus menghentikan adalah batas waktu total.
+def test_jawaban_menetes_dihentikan(monkeypatch):
+    class Menetes(BaseHTTPRequestHandler):
+        def do_POST(self):
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            try:
+                for _ in range(50):
+                    self.wfile.write(b" ")
+                    time.sleep(0.1)
+            except OSError:
+                pass  # klien sudah menutup koneksi
+
+        def log_message(self, *args):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Menetes)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    monkeypatch.setattr(
+        modul_gateway, "get_settings", lambda: Settings(llm_timeout_seconds=1)
+    )
+    alamat = f"http://127.0.0.1:{server.server_port}/v1"
+    mulai = time.monotonic()
+    with pytest.raises(openai.APITimeoutError):
+        call_openai_compatible(Candidate("a", "m", alamat, SecretStr("x")), PESAN)
+    assert time.monotonic() - mulai < 4
+    server.shutdown()
 
 
 # Yang diuji: provider yang kena limit tidak dicoba lagi sebelum waktunya habis.

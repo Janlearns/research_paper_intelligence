@@ -16,11 +16,18 @@ import time
 # Callable = tipe untuk "sesuatu yang bisa dipanggil", yaitu fungsi.
 from collections.abc import Callable
 
+# ThreadPoolExecutor = menjalankan fungsi di thread lain, supaya bisa ditinggal kalau
+# terlalu lama.
+from concurrent.futures import ThreadPoolExecutor
+
 # dataclass = class penyimpan data yang ringkas.
 from dataclasses import dataclass
 
 # lru_cache = simpan hasil fungsi, supaya gateway hanya dibuat satu kali.
 from functools import lru_cache
+
+# httpx: library untuk request HTTP. Hanya dipakai untuk mengisi error timeout.
+import httpx
 
 # openai: library resmi OpenAI. Yang kita pakai hanya jenis-jenis error-nya, karena
 # semua provider kita memakai format API yang sama.
@@ -77,6 +84,7 @@ CallLLM = Callable[[Candidate, list[BaseMessage]], str]
 # Satu-satunya fungsi yang benar-benar memanggil internet.
 def call_openai_compatible(candidate: Candidate, messages: list[BaseMessage]) -> str:
     # base_url inilah yang menentukan provider mana yang dipanggil.
+    timeout = get_settings().llm_timeout_seconds
     llm = ChatOpenAI(
         model=candidate.model,
         base_url=candidate.base_url,
@@ -84,13 +92,24 @@ def call_openai_compatible(candidate: Candidate, messages: list[BaseMessage]) ->
         # temperature = tingkat keacakan. 0 = sekonsisten mungkin, cocok untuk menjawab
         # fakta.
         temperature=0,
-        timeout=get_settings().llm_timeout_seconds,
+        timeout=timeout,
         max_retries=0,  # yang mengatur percobaan ulang adalah gateway
         # OpenAI punya dua jenis API. Provider lain umumnya hanya mendukung yang lama.
         use_responses_api=False,
     )
-    # invoke = kirim lalu tunggu jawaban. .text = ambil teksnya saja.
-    return llm.invoke(messages).text
+    # timeout di atas hanya membatasi jeda antar data yang masuk. OpenRouter mengirim
+    # spasi terus selama antre, jadi total waktunya harus dibatasi sendiri di sini.
+    # shortcut: request yang ditinggal tetap jalan di thread-nya sampai provider
+    # menutup koneksi, pindah ke async kalau penggunanya sudah banyak.
+    pool = ThreadPoolExecutor(max_workers=1)
+    try:
+        # invoke = kirim lalu tunggu jawaban. .text = ambil teksnya saja.
+        return pool.submit(llm.invoke, messages).result(timeout).text
+    except TimeoutError as exc:
+        request = httpx.Request("POST", candidate.base_url)
+        raise openai.APITimeoutError(request=request) from exc
+    finally:
+        pool.shutdown(wait=False)
 
 
 # Menentukan lama istirahat dari jenis error-nya.

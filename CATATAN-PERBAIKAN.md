@@ -99,7 +99,20 @@ kesalahan yang sama.
 
 ## Yang diubah dari kode acuan
 
-Hanya port frontend. `docker-compose.yml` sekarang membaca `FRONTEND_PORT` dari `.env`,
+**Port frontend.** `docker-compose.yml` sekarang membaca `FRONTEND_PORT` dari `.env`,
 karena port 3000 di komputermu sedang dipakai Remotion Studio. Backend juga perlu tahu
 alamat ini (`FRONTEND_ORIGIN`). Kalau tidak cocok, browser menolak jawabannya. Aturan
 browser ini namanya CORS.
+
+**Batas waktu panggilan LLM.** File: `backend/app/llm/gateway.py`. Saat diuji, satu
+ringkasan tidak selesai dalam 280 detik, padahal batasnya tertulis 60 detik. Penyebabnya,
+batas itu hanya menghitung jeda antar data yang masuk. OpenRouter mengirim spasi terus
+selama antre, jadi hitungannya selalu mulai lagi dari nol. Sekarang total waktunya ikut
+dibatasi, lalu gateway pindah ke model berikutnya. Test-nya bernama
+`test_jawaban_menetes_dihentikan`.
+
+## Salah ketik di `.env`
+
+`DATABASE_URL` berisi `Ccharset`, seharusnya `charset`. Akibatnya backend berhenti saat
+baru dinyalakan. API key juga sempat tertulis di `.env.example`. File itu ikut masuk Git,
+jadi key hanya boleh ditulis di `.env`.
