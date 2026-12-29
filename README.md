@@ -46,7 +46,7 @@ Python 3.12, FastAPI, LangGraph, LangChain, PyMuPDF, Sentence Transformers, Chro
 1. Salin `backend/.env.example` jadi `backend/.env`, lalu isi minimal satu API key LLM.
 2. Salin `.env.example` jadi `.env`, lalu isi `DB_PASSWORD` dengan huruf dan angka saja.
 3. Jalankan `docker compose up --build`.
-4. Buka http://localhost:3000. Dokumentasi API ada di http://localhost:8000/docs.
+4. Buka http://localhost:3000 (atau port di `FRONTEND_PORT` kalau kamu mengubahnya). Dokumentasi API ada di http://localhost:8000/docs.
 
 ## Menjalankan untuk development
 

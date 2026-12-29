@@ -36,6 +36,8 @@ services:
       # Menimpa alamat Laragon di backend/.env
       DATABASE_URL: mysql+pymysql://app:${DB_PASSWORD}@db:3306/paper_summarizer?charset=utf8mb4
       ENVIRONMENT: production
+      # Harus sama dengan alamat frontend di browser, kalau tidak ditolak CORS.
+      FRONTEND_ORIGIN: http://localhost:${FRONTEND_PORT:-3000}
     volumes:
       - data:/app/data
     ports:
@@ -51,7 +53,8 @@ services:
   frontend:
     build: ./frontend
     ports:
-      - "127.0.0.1:3000:3000"
+      # Port 3000 sudah dipakai program lain? Isi FRONTEND_PORT di file .env.
+      - "127.0.0.1:${FRONTEND_PORT:-3000}:3000"
     depends_on:
       - backend
 
