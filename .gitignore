@@ -1,0 +1,27 @@
+# Daftar file dan folder yang TIDAK boleh ikut masuk Git.
+# Baris yang diakhiri "/" artinya folder. Baris yang diawali "#" adalah komentar.
+
+# Rahasia
+# File .env berisi password dan API key. Kalau sampai ter-upload, orang lain bisa
+# memakai key-mu.
+.env
+
+# Python
+# Folder berisi semua library Python. Ukurannya besar dan bisa dibuat ulang dengan "uv
+# sync".
+.venv/
+# Hasil kompilasi otomatis dari Python, supaya jalan lebih cepat. Tidak perlu disimpan.
+__pycache__/
+# Catatan sementara milik pytest (alat test) dan ruff (alat pemeriksa gaya kode).
+.pytest_cache/
+.ruff_cache/
+
+# Data lokal (dipakai mulai Phase 2)
+backend/data/
+backend/eval/results/
+
+# Frontend (Phase 7)
+# Folder library JavaScript, sama fungsinya seperti .venv di Python.
+node_modules/
+# Hasil build Next.js, dibuat ulang setiap "npm run build".
+.next/

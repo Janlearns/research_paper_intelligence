@@ -1,0 +1,5 @@
+# Yang tidak ikut disalin ke image. node_modules dipasang ulang di dalam image.
+
+.next
+node_modules
+.env*

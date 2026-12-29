@@ -1,0 +1,50 @@
+# FILE INI: menyuruh GitHub menjalankan semua test setiap kali kamu push.
+# CI = Continuous Integration, artinya kode diperiksa otomatis setiap ada perubahan.
+
+name: CI
+
+# Kapan dijalankan: saat push ke main, dan saat ada pull request.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Hanya boleh membaca kode, supaya lebih aman.
+permissions:
+  contents: read
+
+# Dua job di bawah berjalan bersamaan, masing-masing di komputer baru milik GitHub.
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    # Semua perintah "run" dijalankan dari folder ini.
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      # uses = pakai langkah buatan orang lain. checkout = mengambil kodemu.
+      - uses: actions/checkout@v7
+      # Memasang uv.
+      - uses: astral-sh/setup-uv@v7
+      # run = jalankan perintah terminal.
+      - run: uv sync --locked
+      # ruff check = cari kesalahan. ruff format --check = cek kerapian.
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      # Memasang Node.js.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # Pasang package, periksa kode, lalu pastikan bisa di-build.
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build

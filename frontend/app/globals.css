@@ -1,0 +1,43 @@
+/* FILE INI: warna, font, dan gaya dasar yang berlaku di semua halaman. */
+
+/* Memasang Tailwind: gaya ditulis lewat className di komponen, bukan di file CSS
+    terpisah. */
+@import "tailwindcss";
+
+/* Nama di sini otomatis menjadi class. Contoh: --color-action bisa dipakai sebagai
+    bg-action, text-action, dan border-action. */
+@theme {
+  /* Angka #rrggbb = campuran merah, hijau, biru. Ini warna latar halaman. */
+  --color-paper: #f3f5f8;
+  --color-sheet: #ffffff;
+  /* Warna teks utama. */
+  --color-ink: #17233b;
+  --color-muted: #5a6780;
+  --color-line: #d5dbe6;
+  --color-action: #2446b8;
+  /* Kuning stabilo, dipakai untuk tanda halaman. */
+  --color-marker: #ffe566;
+  --color-danger: #a92f2f;
+  /* var(...) = ambil nilai variabel CSS. Kalau font pertama gagal, pakai font bawaan
+      sistem. */
+  --font-sans: var(--font-schibsted), system-ui, sans-serif;
+}
+
+/* body = seluruh isi halaman. */
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  color-scheme: light;
+}
+
+/* Tombol yang aktif dan label yang bisa diklik memakai kursor tangan. */
+button:not(:disabled),
+label[for] {
+  cursor: pointer;
+}
+
+/* Garis tepi untuk pengguna keyboard, supaya kelihatan sedang berada di tombol mana. */
+:focus-visible {
+  outline: 2px solid var(--color-action);
+  outline-offset: 2px;
+}

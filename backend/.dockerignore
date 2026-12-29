@@ -1,0 +1,11 @@
+# Yang tidak ikut disalin ke image. .env ada di sini supaya API key tidak ikut
+# terbungkus.
+# Tanda **/ artinya di folder mana pun.
+
+.env
+.venv
+data
+eval/results
+**/__pycache__
+.pytest_cache
+.ruff_cache

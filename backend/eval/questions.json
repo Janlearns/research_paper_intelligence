@@ -1,0 +1,15 @@
+[
+  {"paper": "Attention Is All You Need", "question": "How many sentence pairs are in the English-German training dataset?", "pages": [7]},
+  {"paper": "Attention Is All You Need", "question": "Which optimizer was used for training?", "pages": [7]},
+  {"paper": "Attention Is All You Need", "question": "How many parallel attention heads are used?", "pages": [5]},
+  {"paper": "Attention Is All You Need", "question": "What BLEU score was achieved on English-to-German translation?", "pages": [1, 8]},
+  {"paper": "Attention Is All You Need", "question": "What hardware were the models trained on?", "pages": [7]},
+  {"paper": "Attention Is All You Need", "question": "What label smoothing value was used?", "pages": [8]},
+  {"paper": "Attention Is All You Need", "question": "What is the carbon footprint of training the model?", "pages": []},
+  {"paper": "Attention Is All You Need", "question": "How many human annotators took part in the user study?", "pages": []},
+  {"paper": "BERT", "question": "Which corpora were used for pre-training?", "pages": [5]},
+  {"paper": "BERT", "question": "What GLUE score does BERT achieve?", "pages": [1, 6]},
+  {"paper": "BERT", "question": "What percentage of tokens is masked during pre-training?", "pages": [4]},
+  {"paper": "BERT", "question": "What does the next sentence prediction task do?", "pages": [4]},
+  {"paper": "BERT", "question": "How does the model perform on image classification?", "pages": []}
+]

@@ -1,0 +1,61 @@
+# FILE INI: menjalankan tiga container sekaligus dengan satu perintah.
+# YAML memakai spasi untuk menunjukkan isi. Jangan pakai tab, dan jangan ubah
+# menjoroknya.
+
+services:
+  # Nama service. Container lain memanggilnya dengan nama ini, misalnya "db:3306".
+  db:
+    # Pakai image jadi dari Docker Hub.
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: paper_summarizer
+      MYSQL_USER: app
+      # ${...} = ambil dari file .env. Tanda :? = berhenti dengan pesan ini kalau
+      # kosong.
+      MYSQL_PASSWORD: ${DB_PASSWORD:?isi DB_PASSWORD di file .env}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    # Supaya semua karakter, termasuk simbol di paper, bisa disimpan.
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    # Volume = penyimpanan yang tidak ikut hilang saat container dihapus.
+    volumes:
+      - db:/var/lib/mysql
+    # Cara Docker mengetahui MySQL sudah siap. $$ = tanda $ biasa, bukan variabel
+    # compose.
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u app -p$$MYSQL_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Backend dibuat dari backend/Dockerfile.
+  backend:
+    build: ./backend
+    # API key dibaca dari sini saat container jalan, bukan disimpan di image.
+    env_file: ./backend/.env
+    environment:
+      # Menimpa alamat Laragon di backend/.env
+      DATABASE_URL: mysql+pymysql://app:${DB_PASSWORD}@db:3306/paper_summarizer?charset=utf8mb4
+      ENVIRONMENT: production
+    volumes:
+      - data:/app/data
+    ports:
+      # Bentuknya alamat:port komputermu:port container. 127.0.0.1 = hanya bisa dibuka
+      # dari komputermu sendiri.
+      - "127.0.0.1:8000:8000"
+    # Tunggu database benar-benar siap, bukan cuma menyala.
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Frontend dibuat dari frontend/Dockerfile.
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - backend
+
+# Daftar volume yang dipakai di atas.
+volumes:
+  db:
+  data:
