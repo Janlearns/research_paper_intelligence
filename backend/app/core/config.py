@@ -69,6 +69,12 @@ class Settings(BaseSettings):
     data_dir: Path = BACKEND_DIR / "data"
     # gt=0 artinya "greater than 0", jadi 0 dan angka minus ditolak.
     max_upload_mb: int = Field(default=20, gt=0)
+    # Batas pemakaian per hari, dipakai app/api/limits.py. Ringkasan dihitung satu
+    # pertanyaan.
+    max_questions_per_ip: int = Field(default=50, gt=0)
+    max_questions_total: int = Field(default=200, gt=0)
+    max_uploads_per_ip: int = Field(default=10, gt=0)
+    max_uploads_total: int = Field(default=50, gt=0)
     # Dipakai dua kali: menghitung token (chunking.py) dan membuat vektor (embedder.py).
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
 

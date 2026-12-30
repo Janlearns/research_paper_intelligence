@@ -1,0 +1,15 @@
+# FILE INI: pintu depan website di server. Caddy mengurus HTTPS secara otomatis, lalu
+# meneruskan request ke frontend atau backend.
+{$DOMAIN} {
+	# Tolak kiriman besar sebelum sampai ke backend. Batas PDF-nya 20 MB.
+	request_body {
+		max_size 25MB
+	}
+	# handle_path membuang "/api" dari alamat, jadi backend menerima "/papers".
+	handle_path /api/* {
+		reverse_proxy backend:8000
+	}
+	handle {
+		reverse_proxy frontend:3000
+	}
+}

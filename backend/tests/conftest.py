@@ -26,6 +26,7 @@ from sqlalchemy.orm import Session, sessionmaker
 # karena koneksi baru berarti database baru yang kosong.
 from sqlalchemy.pool import StaticPool
 
+from app.api import limits
 from app.api.guest import get_guest_id
 from app.core.config import get_settings
 from app.db.models import Base
@@ -94,6 +95,8 @@ def client(db: Session, index: SearchIndex, tmp_path, monkeypatch):
     # monkeypatch = mengganti nilai sementara, lalu mengembalikannya sendiri setelah
     # test.
     monkeypatch.setattr(get_settings(), "data_dir", tmp_path)
+    # Hitungan pemakaian mulai dari nol di setiap test.
+    limits.usage.clear()
     # Endpoint yang meminta get_db akan mendapat database test ini, bukan MySQL.
     app.dependency_overrides[get_db] = lambda: db
     app.dependency_overrides[get_token_counter] = lambda: hitung_kata

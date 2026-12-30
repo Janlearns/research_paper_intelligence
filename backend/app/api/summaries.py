@@ -3,13 +3,14 @@
 
 # APIRouter = kumpulan endpoint.
 # HTTPException = kirim status error.
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 
 # BaseModel = bentuk data yang masuk atau keluar.
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.agents.graph import run_team
 from app.agents.summary import SECTION_NAMES
+from app.api.limits import limit_questions
 from app.api.llm import GatewayDep
 from app.api.papers import DbDep, IndexDep, PaperDep
 from app.db.models import PaperSummary
@@ -21,7 +22,8 @@ router = APIRouter(prefix="/papers/{paper_id}/summary", tags=["summary"])
 
 # Semua kolomnya punya nilai bawaan, jadi pengguna boleh mengirim {} saja.
 class SummaryRequest(BaseModel):
-    language: str = "Indonesian"
+    # Ikut masuk ke prompt, jadi panjangnya dibatasi.
+    language: str = Field(default="Indonesian", max_length=30)
     model: str | None = None
 
 
@@ -66,7 +68,7 @@ def get_summary(paper: PaperDep) -> SummaryOut:
 
 
 # Membuat ringkasan baru, atau menimpa yang lama.
-@router.post("")
+@router.post("", dependencies=[Depends(limit_questions)])
 def create_summary(
     body: SummaryRequest,
     paper: PaperDep,

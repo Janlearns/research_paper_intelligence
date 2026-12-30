@@ -1,12 +1,13 @@
 # FILE INI: endpoint tanya jawab sekali jalan, tanpa riwayat.
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
 # BaseModel = bentuk data.
 # Field = aturan panjangnya.
 from pydantic import BaseModel, Field
 
 from app.api.guest import GuestDep
+from app.api.limits import limit_questions
 from app.api.llm import GatewayDep
 from app.api.papers import DbDep, IndexDep, own_papers
 from app.rag.answer import answer_question
@@ -25,7 +26,7 @@ class AskRequest(BaseModel):
 
 
 # body dibaca dari JSON. Parameter lain disiapkan oleh Depends.
-@router.post("")
+@router.post("", dependencies=[Depends(limit_questions)])
 def ask(
     body: AskRequest,
     db: DbDep,

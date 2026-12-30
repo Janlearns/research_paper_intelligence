@@ -22,6 +22,7 @@ from sqlalchemy import select
 
 from app.agents.graph import run_team
 from app.api.guest import GuestDep
+from app.api.limits import limit_questions
 from app.api.llm import GatewayDep
 from app.api.papers import DbDep, IndexDep, own_papers
 from app.db.models import ChatMessage, ChatSession
@@ -113,7 +114,12 @@ def delete_session(session: SessionDep, db: DbDep) -> None:
 
 
 # Endpoint utama aplikasi ini.
-@router.post("/{session_id}/messages", status_code=201, response_model=MessageOut)
+@router.post(
+    "/{session_id}/messages",
+    status_code=201,
+    response_model=MessageOut,
+    dependencies=[Depends(limit_questions)],
+)
 def send_message(
     body: MessageCreate,
     session: SessionDep,

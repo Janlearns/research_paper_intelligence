@@ -117,6 +117,11 @@ dijawab seolah tidak ada. Alamat backend di frontend berubah dari `127.0.0.1` ke
 `localhost`, karena browser menganggap keduanya website berbeda dan tidak mengirim
 cookie-nya. Test-nya ada di `backend/tests/test_guest.py`.
 
+**Batas pemakaian.** File: `backend/app/api/limits.py`. Tanpa ini, satu orang bisa
+menghabiskan kuota API key-mu. Dihitung per alamat IP, karena cookie bisa dihapus untuk
+mendapat jatah baru. Endpoint `/llm/test` juga ditutup di production. Test-nya ada di
+`backend/tests/test_limits.py`.
+
 ## Salah ketik di `.env`
 
 `DATABASE_URL` berisi `Ccharset`, seharusnya `charset`. Akibatnya backend berhenti saat

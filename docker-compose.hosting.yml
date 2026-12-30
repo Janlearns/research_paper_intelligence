@@ -1,0 +1,43 @@
+# FILE INI: tambahan untuk server yang dibuka ke internet. Dipakai bersama file utama:
+#   docker compose -f docker-compose.yml -f docker-compose.hosting.yml up -d --build
+# Isi DOMAIN di file .env, tanpa https://.
+
+services:
+  backend:
+    # !reset = hapus port dari file utama. Hanya Caddy yang boleh dibuka ke internet.
+    ports: !reset []
+    environment:
+      FRONTEND_ORIGIN: https://${DOMAIN:?isi DOMAIN di file .env}
+      # Percaya alamat IP pengunjung dari Caddy, untuk batas pemakaian. Aman karena
+      # backend tidak bisa dihubungi langsung dari luar.
+      FORWARDED_ALLOW_IPS: "*"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      args:
+        NEXT_PUBLIC_API_URL: https://${DOMAIN}/api
+    ports: !reset []
+    restart: unless-stopped
+
+  db:
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Sertifikat HTTPS disimpan supaya tidak diminta ulang tiap restart.
+      - caddy:/data
+    depends_on:
+      - backend
+      - frontend
+    restart: unless-stopped
+
+volumes:
+  caddy:

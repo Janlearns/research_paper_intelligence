@@ -90,7 +90,8 @@ Diukur pada 13 pertanyaan dari 2 paper, jadi angkanya belum mewakili semua jenis
 - Pencarian paling baik untuk paper berbahasa Inggris.
 - Verifier juga LLM, jadi bisa salah menilai.
 - Tidak ada login. Tiap pengunjung dikenali lewat cookie, jadi datanya terpisah, tapi hilang aksesnya kalau cookie dihapus.
-- Belum ada batas pemakaian. Tambahkan dulu sebelum dibuka ke internet, supaya kuota API key tidak dihabiskan orang.
+- Batas pemakaian harian dihitung di memori, jadi kembali nol saat server restart.
+- Cara membukanya ke internet ada di [HOSTING.md](HOSTING.md). `docker-compose.yml` saja hanya untuk komputer sendiri.
 - Database yang dibuat sebelum ada guest session perlu `backend/migrations/001_guest_session.sql`, dijalankan satu kali.
 
 ## Rencana berikutnya

@@ -25,6 +25,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.guest import GuestDep
+from app.api.limits import limit_uploads
 from app.core.config import Settings, get_settings
 from app.db.models import Chunk, Paper
 from app.db.session import get_db
@@ -107,7 +108,12 @@ def own_papers(db: Session, guest_id: str, paper_ids: list[str]) -> list[str]:
 # 201 = berhasil dibuat. response_model = saring jawabannya sesuai PaperOut.
 # def biasa, bukan async def: prosesnya berat, jadi FastAPI menaruhnya di thread
 # terpisah supaya server tetap bisa melayani request lain.
-@router.post("", status_code=201, response_model=PaperOut)
+@router.post(
+    "",
+    status_code=201,
+    response_model=PaperOut,
+    dependencies=[Depends(limit_uploads)],
+)
 def upload_paper(
     file: UploadFile,
     db: DbDep,
