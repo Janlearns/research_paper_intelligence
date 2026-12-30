@@ -8,6 +8,27 @@ Multi-agent RAG untuk memahami research paper. Upload PDF, lalu minta ringkasan,
 
 **Punya saran?** Tulis di [Issues](https://github.com/Janlearns/research_paper_intelligence/issues). Pertanyaan yang ingin saya diskusikan ada di [bagian akhir](#saya-butuh-saranmu).
 
+## Masalah yang ingin diselesaikan
+
+- **Paper panjang dan padat.** Untuk menemukan satu angka atau metode, pembaca sering harus menelusuri belasan halaman.
+- **AI bisa salah dengan yakin.** Jawabannya terdengar meyakinkan, dan nomor halaman yang ditulisnya juga bisa dikarang.
+- **Sumbernya sulit dicek.** Tanpa halaman yang jelas, pembaca harus mencari sendiri di PDF untuk memastikan jawabannya.
+- **Membandingkan paper itu repot.** Metode, data, dan hasil tersebar di bagian yang berbeda di setiap paper.
+
+Pertanyaan utamanya: bagaimana memakai AI untuk memahami paper, tanpa kehilangan kemampuan memeriksa sumbernya?
+
+## Tujuan
+
+| Tujuan | Cara mencapainya |
+|---|---|
+| Mempercepat memahami paper | Ringkasan 9 bagian, dan tanya jawab yang mengingat percakapan |
+| Setiap klaim bisa dicek | Tombol halaman membuka teks sumber dan PDF-nya |
+| Mengurangi jawaban karangan | Nomor halaman diambil kode dari database, dan klaim diperiksa verifier |
+| Memudahkan perbandingan | Sampai 4 paper sekaligus, dengan sumber dari tiap paper |
+| Tetap jalan dengan AI gratis | Pindah provider otomatis saat kena batas pemakaian |
+
+Aplikasi ini ditujukan untuk mahasiswa, peneliti, dan siapa saja yang perlu memahami paper. Project ini juga portofolio saya untuk belajar membangun aplikasi AI utuh: RAG, multi-agent, API, tampilan, test, dan Docker.
+
 ## Yang bisa dilakukan
 
 - Ringkasan 9 bagian, dari masalah penelitian sampai celah penelitian
