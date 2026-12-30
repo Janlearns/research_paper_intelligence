@@ -6,8 +6,9 @@ from fastapi import APIRouter
 # Field = aturan panjangnya.
 from pydantic import BaseModel, Field
 
+from app.api.guest import GuestDep
 from app.api.llm import GatewayDep
-from app.api.papers import DbDep, IndexDep
+from app.api.papers import DbDep, IndexDep, own_papers
 from app.rag.answer import answer_question
 from app.rag.schemas import Answer
 
@@ -23,9 +24,14 @@ class AskRequest(BaseModel):
     model: str | None = None
 
 
-# body dibaca dari JSON. Empat parameter lain disiapkan oleh Depends.
+# body dibaca dari JSON. Parameter lain disiapkan oleh Depends.
 @router.post("")
-def ask(body: AskRequest, db: DbDep, index: IndexDep, gateway: GatewayDep) -> Answer:
-    return answer_question(
-        db, index, gateway, body.question, body.paper_ids, body.model
-    )
+def ask(
+    body: AskRequest,
+    db: DbDep,
+    index: IndexDep,
+    gateway: GatewayDep,
+    guest_id: GuestDep,
+) -> Answer:
+    paper_ids = own_papers(db, guest_id, body.paper_ids)
+    return answer_question(db, index, gateway, body.question, paper_ids, body.model)

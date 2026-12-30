@@ -3,9 +3,11 @@
 
 // Bentuk data di file ini harus sama dengan model Pydantic di backend.
 
+// Pakai localhost, bukan 127.0.0.1. Kalau beda dengan alamat frontend, browser
+// menganggapnya website lain dan cookie pengunjung tidak terkirim.
 // process.env = pengaturan dari file .env. Tanda ?? = kalau kosong, pakai nilai di
 // kanannya.
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 // export = boleh dipakai file lain. Tanda | di sini berarti "salah satu dari".
 export type Paper = {
@@ -73,7 +75,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     // fetch = fungsi bawaan browser untuk mengirim request. `...${x}` = sisipkan nilai
     // ke teks.
-    response = await fetch(`${API_URL}${path}`, init);
+    response = await fetch(`${API_URL}${path}`, {
+      ...init,
+      // Ikut kirim cookie pengunjung, walaupun port backend-nya beda.
+      credentials: "include",
+    });
   } catch {
     throw new ApiError("Backend tidak bisa dihubungi. Servernya sudah nyala?", 0);
   }

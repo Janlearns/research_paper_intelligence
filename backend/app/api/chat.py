@@ -17,13 +17,14 @@ from fastapi import APIRouter, Depends, HTTPException
 # Field = aturan panjang.
 from pydantic import BaseModel, ConfigDict, Field
 
-# func = fungsi bawaan SQL, misalnya func.count() untuk menghitung baris.
-from sqlalchemy import func, select
+# select = membuat query SELECT.
+from sqlalchemy import select
 
 from app.agents.graph import run_team
+from app.api.guest import GuestDep
 from app.api.llm import GatewayDep
-from app.api.papers import DbDep, IndexDep
-from app.db.models import ChatMessage, ChatSession, Paper
+from app.api.papers import DbDep, IndexDep, own_papers
+from app.db.models import ChatMessage, ChatSession
 from app.memory.history import format_history, save_turn
 from app.rag.schemas import Answer
 
@@ -68,9 +69,9 @@ class SessionDetail(SessionOut):
 
 
 # Dipakai semua endpoint yang butuh satu percakapan, lengkap dengan pengecekan 404.
-def find_session(session_id: str, db: DbDep) -> ChatSession:
+def find_session(session_id: str, db: DbDep, guest_id: GuestDep) -> ChatSession:
     session = db.get(ChatSession, session_id)
-    if session is None:
+    if session is None or session.owner_id != guest_id:
         raise HTTPException(404, "Percakapan tidak ditemukan")
     return session
 
@@ -80,25 +81,22 @@ SessionDep = Annotated[ChatSession, Depends(find_session)]
 
 # Memastikan semua paper ada dan siap, sebelum percakapan dibuat.
 @router.post("", status_code=201, response_model=SessionOut)
-def create_session(body: SessionCreate, db: DbDep) -> ChatSession:
-    # Cara singkat membuang duplikat tanpa mengubah urutan.
-    paper_ids = list(dict.fromkeys(body.paper_ids))
-    # Hitung berapa paper yang ID-nya cocok dan statusnya sudah ready.
-    query = select(func.count()).where(Paper.id.in_(paper_ids), Paper.status == "ready")
+def create_session(body: SessionCreate, db: DbDep, guest_id: GuestDep) -> ChatSession:
+    paper_ids = own_papers(db, guest_id, body.paper_ids)
     # Jumlahnya beda = ada yang tidak ditemukan atau belum siap.
-    if db.scalar(query) != len(paper_ids):
+    if len(paper_ids) != len(set(body.paper_ids)):
         raise HTTPException(404, "Ada paper yang tidak ditemukan atau belum siap")
-    session = ChatSession(paper_ids=paper_ids)
+    session = ChatSession(owner_id=guest_id, paper_ids=paper_ids)
     db.add(session)
     db.commit()
     return session
 
 
-# Semua percakapan, yang terbaru di atas.
+# Semua percakapan milik pengunjung ini, yang terbaru di atas.
 @router.get("", response_model=list[SessionOut])
-def list_sessions(db: DbDep) -> list[ChatSession]:
-    query = select(ChatSession).order_by(ChatSession.created_at.desc())
-    return list(db.scalars(query))
+def list_sessions(db: DbDep, guest_id: GuestDep) -> list[ChatSession]:
+    query = select(ChatSession).where(ChatSession.owner_id == guest_id)
+    return list(db.scalars(query.order_by(ChatSession.created_at.desc())))
 
 
 # Pesan-pesannya ikut terkirim karena SessionDetail punya kolom messages.

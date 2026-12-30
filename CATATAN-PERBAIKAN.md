@@ -111,6 +111,12 @@ selama antre, jadi hitungannya selalu mulai lagi dari nol. Sekarang total waktun
 dibatasi, lalu gateway pindah ke model berikutnya. Test-nya bernama
 `test_jawaban_menetes_dihentikan`.
 
+**Guest session.** File: `backend/app/api/guest.py`. Tiap browser mendapat ID acak di
+cookie, dan setiap paper serta percakapan ditandai pemiliknya. Data milik orang lain
+dijawab seolah tidak ada. Alamat backend di frontend berubah dari `127.0.0.1` ke
+`localhost`, karena browser menganggap keduanya website berbeda dan tidak mengirim
+cookie-nya. Test-nya ada di `backend/tests/test_guest.py`.
+
 ## Salah ketik di `.env`
 
 `DATABASE_URL` berisi `Ccharset`, seharusnya `charset`. Akibatnya backend berhenti saat

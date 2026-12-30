@@ -11,7 +11,7 @@ RUN npm ci
 COPY . .
 # NEXT_PUBLIC_ ditanam saat build, jadi harus ada di sini, bukan saat container jalan
 # ARG = nilai yang bisa diganti saat image dibuat.
-ARG NEXT_PUBLIC_API_URL=http://127.0.0.1:8000
+ARG NEXT_PUBLIC_API_URL=http://localhost:8000
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 RUN npm run build
 

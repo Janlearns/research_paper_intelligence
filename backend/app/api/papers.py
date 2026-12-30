@@ -24,6 +24,7 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.api.guest import GuestDep
 from app.core.config import Settings, get_settings
 from app.db.models import Chunk, Paper
 from app.db.session import get_db
@@ -78,10 +79,11 @@ class ChunkOut(BaseModel):
 
 # paper_id diambil FastAPI dari alamat. Dipakai oleh semua endpoint yang butuh satu
 # paper.
-def find_paper(paper_id: str, db: DbDep) -> Paper:
+def find_paper(paper_id: str, db: DbDep, guest_id: GuestDep) -> Paper:
     # db.get = cari berdasarkan primary key.
     paper = db.get(Paper, paper_id)
-    if paper is None:
+    # Milik orang lain dijawab sama dengan tidak ada, supaya keberadaannya tidak bocor.
+    if paper is None or paper.owner_id != guest_id:
         # 404 = tidak ditemukan.
         raise HTTPException(404, "Paper tidak ditemukan")
     return paper
@@ -89,6 +91,17 @@ def find_paper(paper_id: str, db: DbDep) -> Paper:
 
 # Endpoint cukup menulis "paper: PaperDep", dan pengecekan 404 sudah termasuk.
 PaperDep = Annotated[Paper, Depends(find_paper)]
+
+
+# Untuk endpoint yang menerima daftar ID di body atau query, bukan di alamat.
+def own_papers(db: Session, guest_id: str, paper_ids: list[str]) -> list[str]:
+    """Sisakan paper yang siap dan milik pengunjung ini. Duplikat dibuang."""
+    query = select(Paper.id).where(
+        Paper.id.in_(paper_ids), Paper.owner_id == guest_id, Paper.status == "ready"
+    )
+    milik = set(db.scalars(query))
+    # dict.fromkeys = cara singkat membuang duplikat tanpa mengubah urutan.
+    return [paper_id for paper_id in dict.fromkeys(paper_ids) if paper_id in milik]
 
 
 # 201 = berhasil dibuat. response_model = saring jawabannya sesuai PaperOut.
@@ -100,6 +113,7 @@ def upload_paper(
     db: DbDep,
     index: IndexDep,
     count_tokens: CountTokensDep,
+    guest_id: GuestDep,
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> Paper:
     # Ubah megabyte menjadi byte.
@@ -109,7 +123,9 @@ def upload_paper(
         # 413 = file terlalu besar.
         raise HTTPException(413, f"Ukuran maksimal {settings.max_upload_mb} MB")
     try:
-        return ingest_pdf(db, index, data, file.filename or "paper.pdf", count_tokens)
+        return ingest_pdf(
+            db, index, data, file.filename or "paper.pdf", count_tokens, guest_id
+        )
     except PdfError as exc:
         # 422 = file diterima, tapi isinya tidak bisa diproses.
         raise HTTPException(422, str(exc)) from exc
@@ -118,10 +134,11 @@ def upload_paper(
         raise HTTPException(409, str(exc)) from exc
 
 
-# GET /papers = daftar semua paper, yang terbaru di atas (desc = menurun).
+# GET /papers = daftar paper milik pengunjung ini, yang terbaru di atas (desc = menurun).
 @router.get("", response_model=list[PaperOut])
-def list_papers(db: DbDep) -> list[Paper]:
-    return list(db.scalars(select(Paper).order_by(Paper.created_at.desc())))
+def list_papers(db: DbDep, guest_id: GuestDep) -> list[Paper]:
+    query = select(Paper).where(Paper.owner_id == guest_id)
+    return list(db.scalars(query.order_by(Paper.created_at.desc())))
 
 
 # {paper_id} = bagian alamat yang berubah-ubah, contoh: /papers/836dab...

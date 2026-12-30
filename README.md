@@ -89,7 +89,9 @@ Diukur pada 13 pertanyaan dari 2 paper, jadi angkanya belum mewakili semua jenis
 - Deteksi section memakai aturan, jadi judul yang tidak umum bisa salah.
 - Pencarian paling baik untuk paper berbahasa Inggris.
 - Verifier juga LLM, jadi bisa salah menilai.
-- Belum ada login. Jangan dibuka ke internet tanpa menambahkan autentikasi.
+- Tidak ada login. Tiap pengunjung dikenali lewat cookie, jadi datanya terpisah, tapi hilang aksesnya kalau cookie dihapus.
+- Belum ada batas pemakaian. Tambahkan dulu sebelum dibuka ke internet, supaya kuota API key tidak dihabiskan orang.
+- Database yang dibuat sebelum ada guest session perlu `backend/migrations/001_guest_session.sql`, dijalankan satu kali.
 
 ## Rencana berikutnya
 

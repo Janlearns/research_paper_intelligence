@@ -101,11 +101,14 @@ def ingest_pdf(
     data: bytes,
     filename: str,
     count_tokens: CountTokens,
+    owner_id: str,
 ) -> Paper:
     # Isi file yang sama selalu menghasilkan teks yang sama, walaupun nama filenya beda.
     sha256 = hashlib.sha256(data).hexdigest()
     # scalar = ambil satu hasil saja, atau None kalau tidak ada.
-    existing = db.scalar(select(Paper).where(Paper.sha256 == sha256))
+    existing = db.scalar(
+        select(Paper).where(Paper.owner_id == owner_id, Paper.sha256 == sha256)
+    )
     if existing:
         raise DuplicatePaper(existing)
 
@@ -114,6 +117,7 @@ def ingest_pdf(
     paper = Paper(
         title=extracted.title,
         filename=filename[:255],
+        owner_id=owner_id,
         sha256=sha256,
         page_count=len(extracted.pages),
     )

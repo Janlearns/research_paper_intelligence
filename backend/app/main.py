@@ -82,6 +82,8 @@ app.add_middleware(
     allow_origins=[settings.frontend_origin],
     # "*" di sini artinya semua jenis request boleh: GET, POST, DELETE.
     allow_methods=["*"],
+    # Izinkan browser mengirim cookie pengunjung (app/api/guest.py).
+    allow_credentials=True,
     allow_headers=["*"],
 )
 # Pasang penanganan error dari app/api/errors.py.

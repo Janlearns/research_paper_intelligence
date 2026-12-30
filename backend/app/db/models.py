@@ -14,7 +14,8 @@ from uuid import uuid4
 # Text = teks panjang.
 # ForeignKey = kolom yang menunjuk ke tabel lain.
 # JSON = kolom yang bisa menyimpan list atau dict.
-from sqlalchemy import JSON, ForeignKey, String, Text
+# UniqueConstraint = gabungan beberapa kolom tidak boleh kembar.
+from sqlalchemy import JSON, ForeignKey, String, Text, UniqueConstraint
 
 # DeclarativeBase = induk semua tabel.
 # Mapped = tipe isi kolom.
@@ -44,6 +45,8 @@ class Base(DeclarativeBase):
 class Paper(Base):
     # Nama tabel yang akan muncul di HeidiSQL.
     __tablename__ = "papers"
+    # Satu pengunjung tidak bisa menyimpan file yang sama dua kali. Pengunjung lain boleh.
+    __table_args__ = (UniqueConstraint("owner_id", "sha256"),)
 
     # primary_key = penanda unik tiap baris. default=new_id ditulis tanpa kurung, karena
     # yang diserahkan adalah fungsinya. SQLAlchemy yang memanggilnya setiap ada baris
@@ -51,8 +54,10 @@ class Paper(Base):
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
     title: Mapped[str] = mapped_column(String(500))
     filename: Mapped[str] = mapped_column(String(255))
-    # Sidik jari isi file. unique=True membuat MySQL menolak dua file yang isinya sama.
-    sha256: Mapped[str] = mapped_column(String(64), unique=True)
+    # Pengunjung yang meng-upload, dari app/api/guest.py. Kosong = data lama.
+    owner_id: Mapped[str] = mapped_column(String(64), default="")
+    # Sidik jari isi file.
+    sha256: Mapped[str] = mapped_column(String(64))
     # Mapped[int] otomatis menjadi kolom INTEGER.
     page_count: Mapped[int] = mapped_column(default=0)
     # Tahap pemrosesan: processing -> ready, atau failed kalau gagal.
@@ -116,6 +121,8 @@ class ChatSession(Base):
     __tablename__ = "chat_sessions"
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    # Pengunjung yang membuat percakapan ini.
+    owner_id: Mapped[str] = mapped_column(String(64), default="", index=True)
     title: Mapped[str] = mapped_column(String(200), default="Percakapan baru")
     # Daftar ID paper yang boleh dipakai untuk menjawab di percakapan ini.
     paper_ids: Mapped[list[str]] = mapped_column(JSON)

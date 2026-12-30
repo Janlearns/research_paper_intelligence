@@ -26,6 +26,7 @@ from sqlalchemy.orm import Session, sessionmaker
 # karena koneksi baru berarti database baru yang kosong.
 from sqlalchemy.pool import StaticPool
 
+from app.api.guest import get_guest_id
 from app.core.config import get_settings
 from app.db.models import Base
 from app.db.session import get_db
@@ -97,6 +98,8 @@ def client(db: Session, index: SearchIndex, tmp_path, monkeypatch):
     app.dependency_overrides[get_db] = lambda: db
     app.dependency_overrides[get_token_counter] = lambda: hitung_kata
     app.dependency_overrides[get_index] = lambda: index
+    # Data buatan simpan() tidak punya pemilik, jadi client test memakai pemilik kosong.
+    app.dependency_overrides[get_guest_id] = lambda: ""
     # Serahkan "browser palsu" ke test.
     yield TestClient(app)
     app.dependency_overrides.clear()
